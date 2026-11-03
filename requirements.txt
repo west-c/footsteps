@@ -1,3 +1,2 @@
-fitbit
 requests
 boto3
