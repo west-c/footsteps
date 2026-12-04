@@ -39,17 +39,38 @@ def main():
     today = datetime.datetime.now(JST).date()
     yesterday = today - datetime.timedelta(days=1)
 
+    target_date_input = os.environ.get('TARGET_DATE', '').strip()
+
+    if target_date_input:
+        try:
+            target_date = datetime.datetime.strptime(
+                target_date_input, '%Y-%m-%d'
+            ).date()
+        except ValueError as exc:
+            raise ValueError(
+                'TARGET_DATE must be a valid date in YYYY-MM-DD format.'
+            ) from exc
+
+        if target_date.isoformat() != target_date_input:
+            raise ValueError(
+                'TARGET_DATE must be a valid date in YYYY-MM-DD format.'
+            )
+    else:
+        target_date = yesterday
+
+    next_date = target_date + datetime.timedelta(days=1)
+
     token = load_google_token()
     token = refresh_google_token(token)
 
-    steps = get_steps(yesterday, today, token['access_token'])
+    steps = get_steps(target_date, next_date, token['access_token'])
 
-    print(f'{yesterday}: {steps} steps')
+    print(f'{target_date}: {steps} steps')
 
     if DRY_RUN:
         print('DRY_RUN is enabled. Skip Pixela registration.')
     else:
-        plot_pixela(yesterday, steps)
+        plot_pixela(target_date, steps)
 
 
 def load_google_token():
