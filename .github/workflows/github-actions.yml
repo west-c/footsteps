@@ -5,6 +5,12 @@ on:
     - cron: '0 16 * * *'  # JST 01:00
     - cron: '0 4 * * *'   # JST 13:00
   workflow_dispatch:
+    inputs:
+      target_date:
+        description: '取得・プロットする日付（YYYY-MM-DD、省略時は前日）'
+        required: false
+        type: string
+        default: ''
 
 jobs:
   run-python-job:
@@ -37,6 +43,7 @@ jobs:
         S3_BUKET_NAME: ${{ secrets.S3_BUKET_NAME }}
         TOKEN_OBJECT_KEY_NAME: ${{ secrets.TOKEN_OBJECT_KEY_NAME }}
 
+        TARGET_DATE: ${{ inputs.target_date }}
         DRY_RUN: 'false'
 
       run: |
